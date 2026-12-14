@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiểm tra PMHĐ đã viết có khớp với PMKT</title>
+<meta name="description" content="Hướng dẫn đối chiếu số liệu bán hàng giữa phần mềm hóa đơn (PMHĐ) và phần mềm kế toán (PMKT), kèm prompt sao chép sẵn.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%93%8B%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f5f8fb; --card:#ffffff; --ink:#1f2d3a; --muted:#5d6f80;
+    --brand:#2f6f9f; --brand-soft:#e6f0f8; --line:#dbe5ee;
+    --ok:#2e8b6a; --ok-soft:#e5f5ee;
+    --warn:#b7791f; --warn-soft:#fff6e0;
+    --prompt-bg:#fffaf0; --prompt-head:#fbe9c0; --prompt-line:#ecc874;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth; scroll-padding-top:16px}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+    font-size:18px; line-height:1.7; -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:900px; margin:0 auto; padding:20px 18px 80px}
+  header.hero{
+    background:linear-gradient(135deg,#2f6f9f,#4b93c2); color:#fff;
+    border-radius:var(--radius); padding:28px 26px; margin-bottom:22px;
+  }
+  header.hero h1{margin:0 0 6px; font-size:1.7rem; line-height:1.3}
+  header.hero p{margin:0; opacity:.95; font-size:.95rem}
+  .abbr{
+    margin-top:14px; display:flex; flex-wrap:wrap; gap:8px 18px; font-size:.92rem;
+  }
+  .abbr span{background:rgba(255,255,255,.18); padding:3px 12px; border-radius:99px}
+
+  /* Mục lục */
+  nav.toc{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:18px 22px; margin-bottom:28px;
+  }
+  nav.toc h2{margin:0 0 8px; font-size:1.05rem; color:var(--brand); letter-spacing:.02em}
+  nav.toc ol{list-style:none; margin:0; padding:0}
+  nav.toc > ol > li{margin:6px 0; font-weight:600}
+  nav.toc ol ol{margin:2px 0 6px 0; padding-left:22px; font-weight:400}
+  nav.toc a{color:var(--ink); text-decoration:none; display:inline-block; padding:3px 0}
+  nav.toc a:hover,nav.toc a:focus{color:var(--brand); text-decoration:underline}
+  nav.toc .n{color:var(--brand); font-weight:700; margin-right:6px}
+
+  /* Nội dung */
+  section.sec{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:24px 26px; margin-bottom:26px;
+  }
+  h2.sec-title{
+    margin:0 0 14px; font-size:1.45rem; line-height:1.35; color:var(--brand);
+    padding-bottom:10px; border-bottom:2px solid var(--brand-soft);
+  }
+  h3{margin:26px 0 10px; font-size:1.2rem; line-height:1.4}
+  h3 .n{color:var(--brand); margin-right:6px}
+  .hint{color:var(--muted); margin:-6px 0 16px; font-size:.96rem}
+  p{margin:10px 0}
+
+  /* Ảnh */
+  figure.shot{margin:14px 0 22px}
+  .shot-btn{
+    display:block; width:100%; padding:0; border:1px solid var(--line);
+    border-radius:10px; background:#fff; cursor:zoom-in; overflow:hidden;
+  }
+  .shot-btn img{display:block; width:100%; height:auto}
+  figcaption{
+    margin-top:8px; font-size:.95rem; color:var(--muted); line-height:1.6;
+    padding-left:12px; border-left:3px solid var(--brand-soft);
+  }
+  figcaption strong{color:var(--ink)}
+  .cap-list{margin:6px 0 0; padding-left:20px}
+  .cap-list li{margin:3px 0}
+  .mk{
+    display:inline-block; min-width:1.5em; height:1.5em; line-height:1.5em; text-align:center;
+    border-radius:50%; background:#e53935; color:#fff; font-weight:700; font-size:.85em;
+  }
+
+  /* Hộp lưu ý */
+  .callout{
+    border-radius:12px; padding:14px 18px; margin:18px 0;
+    border:1px solid; display:flex; gap:12px; align-items:flex-start;
+  }
+  .callout .ic{font-size:1.3rem; line-height:1.5}
+  .callout.warn{background:var(--warn-soft); border-color:#f0d58c}
+  .callout.info{background:var(--brand-soft); border-color:#bcd6ea}
+  .callout .tt{font-weight:700; margin-bottom:2px}
+  .callout ol,.callout ul{margin:6px 0 0; padding-left:22px}
+
+  /* Các bước đánh số */
+  ol.steps{list-style:none; counter-reset:st; margin:12px 0 0; padding:0}
+  ol.steps > li{
+    counter-increment:st; position:relative; margin:12px 0; padding:14px 16px 14px 62px;
+    background:#fafcfe; border:1px solid var(--line); border-radius:12px;
+  }
+  ol.steps > li::before{
+    content:counter(st); position:absolute; left:15px; top:13px;
+    width:34px; height:34px; border-radius:50%; background:var(--brand); color:#fff;
+    font-weight:700; display:flex; align-items:center; justify-content:center;
+  }
+  .lead{font-weight:700}
+
+  /* Khung prompt */
+  .prompt{
+    margin:18px 0 10px; border:2px solid var(--prompt-line); border-radius:14px;
+    background:var(--prompt-bg);
+  }
+  .prompt-head{
+    position:sticky; top:0; z-index:5;
+    display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+    background:var(--prompt-head); padding:10px 14px; border-radius:12px 12px 0 0;
+    border-bottom:1px solid var(--prompt-line);
+  }
+  .prompt-label{font-weight:700; color:#7a5200}
+  .prompt-label small{display:block; font-weight:400; color:#8a6a1c; font-size:.82rem}
+  .copy-btn{
+    appearance:none; border:0; cursor:pointer; font:inherit; font-weight:700; font-size:1rem;
+    padding:10px 20px; min-height:44px; border-radius:10px; color:#fff; background:var(--brand);
+    box-shadow:0 2px 0 rgba(0,0,0,.12); transition:background .15s, transform .05s;
+  }
+  .copy-btn:hover{background:#255d87}
+  .copy-btn:active{transform:translateY(1px)}
+  .copy-btn.done{background:var(--ok)}
+  .prompt pre{
+    margin:0; padding:18px 18px 8px; white-space:pre-wrap; word-wrap:break-word; overflow-wrap:anywhere;
+    font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; font-size:.98rem; line-height:1.7;
+    color:#2a2418; max-height:none;
+  }
+  .prompt pre .ph{display:inline-block; margin-top:4px; color:#7a5200; letter-spacing:.02em}
+  .prompt pre mark{background:#ffe27a; color:#4a3500; padding:1px 4px; border-radius:4px}
+  .prompt-foot{padding:6px 14px 14px; text-align:right}
+  .after-note{
+    margin:14px 0 0; padding:12px 16px; border-radius:10px; background:var(--ok-soft);
+    border:1px solid #bfe3d2; font-size:.97rem;
+  }
+
+  /* Phóng to ảnh */
+  #lightbox{
+    position:fixed; inset:0; background:rgba(15,25,35,.88); display:none; z-index:50;
+    align-items:center; justify-content:center; padding:16px; cursor:zoom-out;
+  }
+  #lightbox.open{display:flex}
+  #lightbox img{max-width:100%; max-height:100%; border-radius:8px; background:#fff}
+  #lightbox .x{
+    position:absolute; top:12px; right:16px; color:#fff; font-size:2rem; line-height:1;
+  }
+
+  /* Nút lên đầu trang */
+  #totop{
+    position:fixed; right:16px; bottom:16px; z-index:20; border:0; cursor:pointer;
+    background:var(--brand); color:#fff; font:inherit; font-weight:600; font-size:.95rem;
+    padding:10px 16px; border-radius:99px; box-shadow:0 4px 12px rgba(0,0,0,.2);
+    opacity:0; pointer-events:none; transition:opacity .2s;
+  }
+  #totop.show{opacity:1; pointer-events:auto}
+
+  @media (max-width:600px){
+    body{font-size:17px}
+    .wrap{padding:12px 10px 80px}
+    header.hero{padding:20px 18px}
+    header.hero h1{font-size:1.4rem}
+    section.sec{padding:18px 14px}
+    ol.steps > li{padding:12px 12px 12px 54px}
+    ol.steps > li::before{left:11px; width:32px; height:32px}
+    .prompt-head{padding:6px 10px; flex-wrap:nowrap}
+    .prompt-label{font-size:.95rem; line-height:1.3}
+    .prompt-label small{display:none}
+    .prompt-head .copy-btn{padding:8px 14px; min-height:42px; font-size:.95rem; white-space:nowrap}
+    .prompt pre{padding:14px 12px 6px; font-size:.95rem}
+  }
+  @media print{
+    #totop,.copy-btn,#lightbox{display:none!important}
+    body{background:#fff}
+    section.sec,nav.toc{border:0}
+    .prompt-head{position:static}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero" id="top">
+    <h1>Kiểm tra PMHĐ đã viết có khớp với PMKT</h1>
+    <p>Hướng dẫn đối chiếu số liệu bán hàng giữa phần mềm hóa đơn và phần mềm kế toán.</p>
+    <div class="abbr">
+      <span><strong>PMHĐ</strong> = phần mềm hóa đơn</span>
+      <span><strong>PMKT</strong> = phần mềm kế toán</span>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="Mục lục">
+    <h2>MỤC LỤC</h2>
+    <ol>
+      <li><a href="#muc1"><span class="n">1.</span>Kiểm tra trên phần mềm</a>
+        <ol>
+          <li><a href="#m1-1"><span class="n">1.1</span>PMHĐ – mở báo cáo doanh thu theo sản phẩm</a></li>
+          <li><a href="#m1-2"><span class="n">1.2</span>Xuất file Excel</a></li>
+          <li><a href="#m1-3"><span class="n">1.3</span>Nếu không khớp</a></li>
+          <li><a href="#m1-4"><span class="n">1.4</span>PMKĐ</a></li>
+          <li><a href="#m1-5"><span class="n">1.5</span>PMKT</a></li>
+          <li><a href="#m1-6"><span class="n">1.6</span>Lưu ý khi số hóa đơn trùng nhau mà vẫn lệch</a></li>
+        </ol>
+      </li>
+      <li><a href="#muc2"><span class="n">2.</span>Quy trình tìm chênh lệch (bản ngắn)</a></li>
+      <li><a href="#muc3"><span class="n">3.</span>Prompt dùng chung</a></li>
+    </ol>
+  </nav>
+
+  <!-- ========== MỤC 1 ========== -->
+  <section class="sec" id="muc1">
+    <h2 class="sec-title">1. Kiểm tra trên phần mềm</h2>
+
+    <h3 id="m1-1"><span class="n">1.1</span>PMHĐ – mở báo cáo doanh thu theo sản phẩm</h3>
+    <figure class="shot">
+  <button class="shot-btn" type="button" aria-label="Phóng to ảnh: Giao diện EasyInvoice: menu BÁO CÁO mở ra danh sách báo cáo"><img src="assets/pmhd-1-menu-bao-cao.png" alt="Giao diện EasyInvoice: menu BÁO CÁO mở ra danh sách báo cáo" loading="lazy"></button>
+  <figcaption><span class="mk">1</span> Bấm <strong>BÁO CÁO</strong> &nbsp;→&nbsp; <span class="mk">2</span> chọn <strong>Báo cáo doanh thu theo sản phẩm</strong>.</figcaption>
+</figure>
+    <figure class="shot">
+  <button class="shot-btn" type="button" aria-label="Phóng to ảnh: Màn hình Báo cáo doanh thu theo sản phẩm với ô Từ ngày, Đến ngày và Tên sản phẩm được khoanh đỏ"><img src="assets/pmhd-2-bao-cao-doanh-thu.png" alt="Màn hình Báo cáo doanh thu theo sản phẩm với ô Từ ngày, Đến ngày và Tên sản phẩm được khoanh đỏ" loading="lazy"></button>
+  <figcaption><em>Chú thích trong ảnh:</em> chọn thời điểm hoặc sản phẩm. Nếu số hóa đơn chuẩn nhưng vênh nhau về lượng mặt hàng.</figcaption>
+</figure>
+
+    <h3 id="m1-2"><span class="n">1.2</span>Xuất file Excel</h3>
+    <figure class="shot">
+  <button class="shot-btn" type="button" aria-label="Phóng to ảnh: File Excel báo cáo từ PMHĐ, so sánh cột số lượng với số xuất kho từ PMKT"><img src="assets/pmhd-3-file-excel.png" alt="File Excel báo cáo từ PMHĐ, so sánh cột số lượng với số xuất kho từ PMKT" loading="lazy"></button>
+  <figcaption><em>Chú thích trong ảnh:</em><ul class="cap-list"><li>So sánh mặt hàng (cột số lượng) trên PMHĐ và số lượng cột xuất kho trong PMKT.</li><li><strong>PMHĐ vừa xuất</strong> (số in đỏ ở dưới mỗi mặt hàng).</li><li>Cột xuất kho PMKT: Báo cáo/TH tồn kho – chọn thời điểm khớp với PMHĐ; 1 tháng, 1 ngày.</li></ul></figcaption>
+</figure>
+
+    <h3 id="m1-3"><span class="n">1.3</span>Nếu không khớp</h3>
+    <div class="callout warn">
+      <div class="ic">⚠️</div>
+      <div>
+        <div class="tt">Nếu không khớp:</div>
+        <ol>
+          <li>Kiểm tra số HĐ trong PMHĐ và chứng từ bán hàng có khớp không?</li>
+        </ol>
+      </div>
+    </div>
+
+    <h3 id="m1-4"><span class="n">1.4</span>PMKĐ</h3>
+    <figure class="shot">
+  <button class="shot-btn" type="button" aria-label="Phóng to ảnh: Giao diện EasyInvoice: Quản lý hóa đơn, Danh sách hóa đơn và tổng số bản ghi"><img src="assets/pmhd-4-danh-sach-hoa-don.png" alt="Giao diện EasyInvoice: Quản lý hóa đơn, Danh sách hóa đơn và tổng số bản ghi" loading="lazy"></button>
+  <figcaption><span class="mk">1</span> <strong>QUẢN LÝ HÓA ĐƠN</strong> &nbsp;→&nbsp; <span class="mk">2</span> <strong>Danh sách hóa đơn</strong> &nbsp;→&nbsp; <span class="mk">3</span> xem tổng số bản ghi.<br><em>Chú thích trong ảnh:</em> nhớ KT cùng 1 thời điểm với PMKT (thời điểm bị vênh).</figcaption>
+</figure>
+
+    <h3 id="m1-5"><span class="n">1.5</span>PMKT</h3>
+    <figure class="shot">
+  <button class="shot-btn" type="button" aria-label="Phóng to ảnh: Giao diện EasyBooks: Bán hàng, Chứng từ bán hàng, chọn ngày và tổng số chứng từ"><img src="assets/pmkt-chung-tu-ban-hang.png" alt="Giao diện EasyBooks: Bán hàng, Chứng từ bán hàng, chọn ngày và tổng số chứng từ" loading="lazy"></button>
+  <figcaption><span class="mk">1</span> <strong>BÁN HÀNG</strong> &nbsp;→&nbsp; <span class="mk">2</span> <strong>Chứng từ bán hàng</strong> &nbsp;→&nbsp; <span class="mk">3</span> chọn <strong>Từ ngày / Đến ngày</strong> &nbsp;→&nbsp; <span class="mk">4</span> xem <strong>Tổng số</strong>.</figcaption>
+</figure>
+    <div class="callout warn">
+      <div class="ic">⚠️</div>
+      <div>
+        <div class="tt">Chú thích trong ảnh:</div>
+        Chú ý chọn đúng thời điểm với PMHĐ. Số này phải khớp với PMHĐ. Nếu chưa khớp thì có thể do bị trùng số chứng từ (lặp lại chứng từ). Cách xử lý:
+        <ol>
+          <li>Xuất Excel để lọc.</li>
+          <li>Bỏ ghi sổ.</li>
+          <li>Lấy lại dữ liệu / tạo chứng từ.</li>
+        </ol>
+      </div>
+    </div>
+
+    <h3 id="m1-6"><span class="n">1.6</span>Lưu ý khi số hóa đơn trùng nhau mà vẫn lệch</h3>
+    <div class="callout info">
+      <div class="ic">💡</div>
+      <div>Nếu số hóa đơn trùng nhau mà vẫn lệch, có thể do nhầm mã hàng hóa. Kiểm tra và đổi lại mã mặt hàng.</div>
+    </div>
+  </section>
+
+  <!-- ========== MỤC 2 ========== -->
+  <section class="sec" id="muc2">
+    <h2 class="sec-title">2. Quy trình tìm chênh lệch (bản ngắn)</h2>
+    <ol class="steps">
+      <li><span class="lead">Xác định cặp file.</span> Ghép từng sheet của sổ kế toán với từng file hóa đơn theo tên hàng và bảng đơn giá. File đuôi .xls có thể thực chất là .xlsx.</li>
+<li><span class="lead">Đọc dữ liệu và kiểm tra dòng tổng.</span> Cộng số lượng và thành tiền từng bên rồi so với dòng "Cộng" in sẵn trên file. Nếu không bằng nhau thì bạn đã đọc thiếu hoặc thừa dòng (lần trước bị sót dòng đầu).</li>
+<li><span class="lead">So tổng từng mặt hàng.</span> Ghi chênh lệch số lượng và tiền của từng mặt hàng. Nếu chênh lệch bằng nhau nhưng ngược dấu giữa 2 mặt hàng, và tổng hai mặt hàng không đổi, gần như chắc chắn là <strong>ghi nhầm mặt hàng</strong>.</li>
+<li><span class="lead">Ghép từng dòng bằng khóa.</span> Nếu sổ không có số hóa đơn hoặc ngày thì ghép theo <strong>Khách hàng + Đơn giá + Số lượng + Thành tiền</strong> và đếm số lần xuất hiện ở hai bên. Dòng nào đếm không bằng nhau là dòng lệch.</li>
+<li><span class="lead">Soi các dòng lệch.</span> Đơn giá của dòng lệch thuộc mặt hàng nào? Có hóa đơn liền kề cho thấy nó thuộc sổ khác không? Từ đó phân loại: ghi nhầm mặt hàng, thiếu, thừa, trùng, sai số lượng, sai đơn giá, sai ngày/kỳ, hóa đơn hủy hoặc thay thế.</li>
+<li><span class="lead">Kiểm tra bổ sung.</span> Chứng từ hoặc hóa đơn bị trùng số, số âm, thành tiền khác SL × đơn giá (nếu giống nhau ở cả hai nguồn thì chỉ là làm tròn).</li>
+<li><span class="lead">Điều chỉnh và kiểm tra lại.</span> Sửa trên bản sao, tính lại tổng, ghép lại từng dòng. Cả tổng và từng dòng phải khớp 100% hóa đơn.</li>
+<li><span class="lead">Ghi riêng những điểm chưa chắc,</span> thường là giá vốn, tồn kho, tài khoản doanh thu và hóa đơn hủy.</li>
+    </ol>
+  </section>
+
+  <!-- ========== MỤC 3 ========== -->
+  <section class="sec" id="muc3">
+    <h2 class="sec-title">3. Prompt dùng chung</h2>
+    <p class="hint">Copy dán, đính kèm file rồi gửi.</p>
+
+    <div class="prompt" id="box1">
+      <div class="prompt-head">
+        <div class="prompt-label">PROMPT DÙNG CHUNG<small>Đối chiếu số liệu bán hàng PMHĐ và PMKT</small></div>
+        <button class="copy-btn" type="button" data-target="p1">Sao chép</button>
+      </div>
+<pre id="p1">Bạn là kế toán viên giàu kinh nghiệm, thành thạo Excel, đối chiếu số liệu giữa phần mềm hóa đơn điện tử và phần mềm kế toán (EasyBooks, https://app133.easybooks.vn/).
+
+<b class="ph">BỐI CẢNH</b>
+
+Số liệu bán hàng giữa "Sổ chi tiết bán hàng" (phần mềm kế toán) và "Chi tiết bán hàng" (phần mềm hóa đơn) đang lệch nhau. Tôi đính kèm:
+
+- File sổ chi tiết bán hàng từ phần mềm kế toán (có thể gồm nhiều sheet, mỗi sheet là 1 mặt hàng).
+- Các file chi tiết bán hàng từ phần mềm hóa đơn (mỗi file 1 mặt hàng).
+
+Kỳ đối chiếu: <mark>[ghi tháng/năm]</mark>. Mặt hàng: <mark>[ghi tên các mặt hàng nếu biết, hoặc "tự xác định"]</mark>.
+
+<b class="ph">NHIỆM VỤ</b>
+
+Tìm mọi điểm bất thường khiến số lượng và tiền bán ra lệch nhau, đề xuất cách điều chỉnh sổ cho khớp file hóa đơn, và hướng dẫn tôi thao tác sửa trên phần mềm kế toán.
+
+<b class="ph">CÁCH LÀM</b>
+
+1. Đọc tất cả file (file .xls có thể thực chất là .xlsx; nếu không đọc được thì sao chép sang bản đúng đuôi, không sửa file gốc). Ghép sheet sổ với file hóa đơn theo tên hàng, mã hàng, bảng đơn giá; nếu không chắc thì nêu giả định.
+2. Chuẩn hóa dữ liệu: ngày, số hóa đơn/số chứng từ, tên khách hàng (bỏ tiền tố diễn giải như "Bán hàng thu tiền ngay cho"), số lượng, đơn giá, thành tiền. Kiểm tra dòng đầu và dòng cuối của vùng dữ liệu, và so tổng tôi cộng được với dòng "Cộng" in sẵn trên mỗi file; phải bằng nhau trước khi đối chiếu.
+3. So tổng số lượng và tổng tiền từng mặt hàng ở hai nguồn. Chú ý chênh lệch bằng nhau nhưng ngược dấu giữa các mặt hàng (dấu hiệu ghi nhầm mặt hàng).
+4. Đối chiếu từng dòng: theo số hóa đơn nếu hai bên đều có; nếu sổ không có số hóa đơn hoặc ngày thì ghép theo Khách hàng + Đơn giá + Số lượng + Thành tiền và so số lần xuất hiện ở hai bên.
+5. Với từng dòng lệch, xem đơn giá thuộc mặt hàng nào và hóa đơn lân cận thuộc sổ nào, rồi phân loại: ghi nhầm mặt hàng, thiếu bên này/bên kia, trùng lặp, sai số lượng, sai đơn giá/thành tiền, sai ngày hoặc sai kỳ, hóa đơn hủy/điều chỉnh/thay thế, lỗi định dạng số.
+6. Kiểm tra thêm: số chứng từ hoặc số hóa đơn trùng, số âm, thành tiền khác SL × đơn giá (nếu giống nhau ở cả hai nguồn thì chỉ là làm tròn, không phải lỗi).
+7. Đề xuất chỉnh sửa cụ thể trên sổ: dòng nào thêm/xóa/sửa, ở vị trí nào, sửa thành gì. Sau điều chỉnh, tổng và từng dòng phải khớp 100% file hóa đơn; hãy tự kiểm tra lại.
+
+<b class="ph">HƯỚNG DẪN THAO TÁC TRÊN PHẦN MỀM KẾ TOÁN</b>
+
+Sau khi xác định lỗi, hãy tra tài liệu hướng dẫn hiện hành của EasyBooks/MISA rồi viết các bước cụ thể cho tôi (tên phân hệ, tab, nút). Nêu rõ chỗ nào chưa tìm được tài liệu chính thức của EasyBooks. Cần có:
+
+- Danh sách chứng từ cần sửa (số chứng từ, khách hàng, số lượng, thành tiền, sửa gì).
+- Cách mở chứng từ, Bỏ ghi → Sửa → Cất/Ghi sổ (lưu ý mã hàng không sửa được bằng "Sửa nhanh").
+- Nếu sửa mặt hàng, số lượng hoặc kho: kiểm tra phiếu xuất kho tham chiếu và Tính lại giá xuất kho.
+- Cảnh báo khi hóa đơn đã phát hành: chỉ sửa sổ sách cho khớp hóa đơn, KHÔNG lập hóa đơn thay thế/điều chỉnh nếu hóa đơn đã đúng.
+- Lưu ý kỳ khóa sổ, âm kho, và sửa thử 1 chứng từ trước khi sửa hàng loạt.
+- Cách chạy lại sổ chi tiết bán hàng và số liệu cần ra để tôi tự kiểm tra.
+
+<b class="ph">ĐẦU RA</b>
+
+- Bảng tóm tắt theo từng mặt hàng: tổng số lượng và tổng tiền ở hai nguồn, chênh lệch, số sau điều chỉnh.
+- Bảng chi tiết điểm bất thường: số hóa đơn, ngày, khách hàng, số chứng từ trong sổ, loại lệch, số lượng/tiền hai bên, đề xuất xử lý.
+- File Excel kết quả đối chiếu (tóm tắt, bất thường, đề xuất điều chỉnh, cần xác nhận, dữ liệu từng dòng có trạng thái Khớp/Lệch, dùng công thức để tôi tự kiểm).
+- File sổ chi tiết bán hàng đã điều chỉnh, giữ nguyên cấu trúc các sheet, tô màu dòng đã sửa, chú giải màu; dòng tổng cập nhật.
+- Các bước thao tác trên phần mềm kế toán như mục trên.
+
+<b class="ph">LƯU Ý</b>
+
+- Không tự bịa số liệu. Chỗ nào không chắc (giá vốn, tồn kho, tài khoản doanh thu, hóa đơn hủy/thay thế, cặp chứng từ-hóa đơn ghép theo nội dung) thì liệt kê riêng để tôi xác nhận; không tự điều chỉnh những số mà bạn không có dữ liệu.
+- Giữ nguyên file gốc, chỉ tạo bản mới.
+- Trả lời bằng tiếng Việt, rõ ràng, dễ hiểu với người không chuyên.</pre>
+      <div class="prompt-foot">
+        <button class="copy-btn" type="button" data-target="p1">Sao chép</button>
+      </div>
+    </div>
+
+    <div class="after-note">
+      <strong>Khi dùng lại,</strong> bạn chỉ cần sửa 2 chỗ trong ngoặc vuông (kỳ đối chiếu, mặt hàng) và đính kèm file.
+    </div>
+  </section>
+
+</div>
+
+<button id="totop" type="button">↑ Mục lục</button>
+<div id="lightbox" role="dialog" aria-label="Xem ảnh phóng to"><span class="x">×</span><img alt=""></div>
+
+<script>
+(function(){
+  /* ---- Sao chép prompt ---- */
+  function fallbackCopy(text){
+    var ta=document.createElement('textarea');
+    ta.value=text; ta.setAttribute('readonly','');
+    ta.style.position='fixed'; ta.style.top='0'; ta.style.left='0'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    var ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta); return ok;
+  }
+  function copyText(text){
+    if(navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext){
+      return navigator.clipboard.writeText(text).then(function(){return true;},function(){return fallbackCopy(text);});
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+  var timers = {};
+  document.querySelectorAll('.copy-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var id = btn.getAttribute('data-target');
+      var text = document.getElementById(id).textContent;   // giữ nguyên xuống dòng
+      copyText(text).then(function(ok){
+        var group = document.querySelectorAll('.copy-btn[data-target="'+id+'"]');
+        group.forEach(function(b){
+          b.textContent = ok ? 'Đã sao chép ✓' : 'Chưa chép được – hãy thử lại';
+          b.classList.toggle('done', ok);
+        });
+        clearTimeout(timers[id]);
+        timers[id] = setTimeout(function(){
+          group.forEach(function(b){ b.textContent='Sao chép'; b.classList.remove('done'); });
+        }, 2000);
+      });
+    });
+  });
+
+  /* ---- Phóng to ảnh ---- */
+  var lb=document.getElementById('lightbox'), lbImg=lb.querySelector('img');
+  document.querySelectorAll('.shot-btn').forEach(function(b){
+    b.addEventListener('click', function(){
+      var im=b.querySelector('img'); lbImg.src=im.src; lbImg.alt=im.alt; lb.classList.add('open');
+    });
+  });
+  lb.addEventListener('click', function(){ lb.classList.remove('open'); });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') lb.classList.remove('open'); });
+
+  /* ---- Nút về mục lục ---- */
+  var top=document.getElementById('totop');
+  window.addEventListener('scroll', function(){ top.classList.toggle('show', window.scrollY>700); }, {passive:true});
+  top.addEventListener('click', function(){ document.querySelector('nav.toc').scrollIntoView({behavior:'smooth'}); });
+})();
+</script>
+</body>
+</html>
